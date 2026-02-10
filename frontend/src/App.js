@@ -1132,19 +1132,25 @@ const AdminDashboard = () => {
   const [settings, setSettings] = useState({ contact_email: "" });
   const [newPassword, setNewPassword] = useState("");
   const [loading, setLoading] = useState(true);
+  const [registrations, setRegistrations] = useState([]);
+  const [activeTab, setActiveTab] = useState("settings");
 
   useEffect(() => {
     if (!token) {
       navigate("/login");
       return;
     }
-    fetchSettings();
+    fetchData();
   }, [token, navigate]);
 
-  const fetchSettings = async () => {
+  const fetchData = async () => {
     try {
-      const res = await axios.get(`${API}/settings`);
-      setSettings(res.data);
+      const [settingsRes, regRes] = await Promise.all([
+        axios.get(`${API}/settings`),
+        axios.get(`${API}/registrations?token=${token}`)
+      ]);
+      setSettings(settingsRes.data);
+      setRegistrations(regRes.data.registrations || []);
     } catch (e) {
       console.error(e);
     }
@@ -1164,6 +1170,45 @@ const AdminDashboard = () => {
     }
   };
 
+  const deleteRegistration = async (regId) => {
+    if (!window.confirm("Are you sure you want to delete this registration?")) return;
+    try {
+      await axios.delete(`${API}/registrations/${regId}?token=${token}`);
+      setRegistrations(prev => prev.filter(r => r.id !== regId));
+      toast.success("Registration deleted");
+    } catch (e) {
+      toast.error("Failed to delete registration");
+    }
+  };
+
+  const exportCSV = () => {
+    const headers = ["First Name", "Last Name", "Email", "Organization", "Role", "Dietary Restrictions", "Sessions", "Comments", "Registered At"];
+    const rows = registrations.map(r => [
+      r.first_name,
+      r.last_name,
+      r.email,
+      r.organization || "",
+      r.role || "",
+      r.dietary_restrictions || "",
+      (r.sessions_interested || []).join("; "),
+      r.comments || "",
+      new Date(r.registered_at).toLocaleString()
+    ]);
+    
+    const csvContent = [headers, ...rows].map(row => 
+      row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(",")
+    ).join("\n");
+    
+    const blob = new Blob([csvContent], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `registrations_${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("CSV exported!");
+  };
+
   if (loading) return <div className="min-h-screen flex items-center justify-center">Loading...</div>;
 
   return (
@@ -1180,64 +1225,162 @@ const AdminDashboard = () => {
         </div>
       </header>
       
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <div className="admin-card p-8 mb-8">
-          <h2 className="font-heading text-xl font-semibold mb-6 flex items-center gap-2">
-            <Settings size={20} /> Site Settings
-          </h2>
-          
-          <div className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium mb-2">Contact Email</label>
-              <input
-                type="email"
-                value={settings.contact_email}
-                onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
-                placeholder="ted@comeconnect.site"
-                data-testid="admin-contact-email-input"
-              />
-              <p className="text-sm text-[--foreground-muted] mt-1">
-                This email will be used for all contact forms and registration links.
-              </p>
+      <main className="max-w-6xl mx-auto px-6 py-8">
+        {/* Tabs */}
+        <div className="flex gap-2 mb-8">
+          <button 
+            onClick={() => setActiveTab("settings")}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              activeTab === "settings" ? "bg-[--primary] text-white" : "bg-white border border-[--border] hover:bg-[--background-alt]"
+            }`}
+            data-testid="tab-settings"
+          >
+            <Settings size={18} className="inline mr-2" />
+            Settings
+          </button>
+          <button 
+            onClick={() => setActiveTab("registrations")}
+            className={`px-4 py-2 rounded-lg font-medium transition-colors ${
+              activeTab === "registrations" ? "bg-[--primary] text-white" : "bg-white border border-[--border] hover:bg-[--background-alt]"
+            }`}
+            data-testid="tab-registrations"
+          >
+            <ClipboardList size={18} className="inline mr-2" />
+            Registrations ({registrations.length})
+          </button>
+        </div>
+
+        {activeTab === "settings" && (
+          <>
+            <div className="admin-card p-8 mb-8">
+              <h2 className="font-heading text-xl font-semibold mb-6 flex items-center gap-2">
+                <Settings size={20} /> Site Settings
+              </h2>
+              
+              <div className="space-y-6">
+                <div>
+                  <label className="block text-sm font-medium mb-2">Contact Email</label>
+                  <input
+                    type="email"
+                    value={settings.contact_email}
+                    onChange={(e) => setSettings({ ...settings, contact_email: e.target.value })}
+                    placeholder="ted@comeconnect.site"
+                    data-testid="admin-contact-email-input"
+                  />
+                  <p className="text-sm text-[--foreground-muted] mt-1">
+                    This email will be used for all contact forms and registration links.
+                  </p>
+                </div>
+                
+                <div>
+                  <label className="block text-sm font-medium mb-2">Change Admin Password</label>
+                  <input
+                    type="password"
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Enter new password (leave blank to keep current)"
+                    data-testid="admin-new-password-input"
+                  />
+                </div>
+                
+                <button onClick={updateSettings} className="btn-primary" data-testid="admin-save-settings-btn">
+                  Save Settings
+                </button>
+              </div>
             </div>
             
-            <div>
-              <label className="block text-sm font-medium mb-2">Change Admin Password</label>
-              <input
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="Enter new password (leave blank to keep current)"
-                data-testid="admin-new-password-input"
-              />
+            <div className="admin-card p-8">
+              <h2 className="font-heading text-xl font-semibold mb-6 flex items-center gap-2">
+                <Lightbulb size={20} /> How to Edit Content
+              </h2>
+              
+              <div className="space-y-4 text-[--foreground-muted]">
+                <p>
+                  <strong className="text-[--foreground]">Inline Editing:</strong> Go to the main site and click the "Edit" button in the header. 
+                  When edit mode is active, hover over any text or image to see edit options. Click to edit directly on the page.
+                </p>
+                <p>
+                  <strong className="text-[--foreground]">Adding/Removing Items:</strong> In edit mode, you'll see "Add" buttons at the bottom of 
+                  team members and resources sections. Use the trash icon to delete items.
+                </p>
+                <p>
+                  <strong className="text-[--foreground]">Images:</strong> Click on any image in edit mode to either upload a new image or 
+                  paste an image URL.
+                </p>
+              </div>
             </div>
-            
-            <button onClick={updateSettings} className="btn-primary" data-testid="admin-save-settings-btn">
-              Save Settings
-            </button>
+          </>
+        )}
+
+        {activeTab === "registrations" && (
+          <div className="admin-card p-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-heading text-xl font-semibold flex items-center gap-2">
+                <ClipboardList size={20} /> Event Registrations
+              </h2>
+              {registrations.length > 0 && (
+                <button onClick={exportCSV} className="btn-secondary text-sm flex items-center gap-2" data-testid="export-csv-btn">
+                  <Download size={16} /> Export CSV
+                </button>
+              )}
+            </div>
+
+            {registrations.length === 0 ? (
+              <div className="text-center py-12 text-[--foreground-muted]">
+                <Users size={48} className="mx-auto mb-4 opacity-50" />
+                <p>No registrations yet</p>
+                <p className="text-sm">Registrations will appear here when people sign up for the summit</p>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="admin-table">
+                  <thead>
+                    <tr>
+                      <th>Name</th>
+                      <th>Email</th>
+                      <th>Organization</th>
+                      <th>Sessions</th>
+                      <th>Registered</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {registrations.map((reg) => (
+                      <tr key={reg.id}>
+                        <td>
+                          <div className="font-medium">{reg.first_name} {reg.last_name}</div>
+                          {reg.role && <div className="text-sm text-[--foreground-muted]">{reg.role}</div>}
+                        </td>
+                        <td>
+                          <a href={`mailto:${reg.email}`} className="text-[--primary] hover:underline">{reg.email}</a>
+                        </td>
+                        <td>{reg.organization || "-"}</td>
+                        <td>
+                          {reg.sessions_interested?.length > 0 ? (
+                            <span className="text-sm">{reg.sessions_interested.length} session(s)</span>
+                          ) : "-"}
+                        </td>
+                        <td className="text-sm text-[--foreground-muted]">
+                          {new Date(reg.registered_at).toLocaleDateString()}
+                        </td>
+                        <td>
+                          <button 
+                            onClick={() => deleteRegistration(reg.id)}
+                            className="text-red-500 hover:text-red-600 p-1"
+                            title="Delete registration"
+                            data-testid={`delete-reg-${reg.id}`}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </div>
-        </div>
-        
-        <div className="admin-card p-8">
-          <h2 className="font-heading text-xl font-semibold mb-6 flex items-center gap-2">
-            <Lightbulb size={20} /> How to Edit Content
-          </h2>
-          
-          <div className="space-y-4 text-[--foreground-muted]">
-            <p>
-              <strong className="text-[--foreground]">Inline Editing:</strong> Go to the main site and click the "Edit" button in the header. 
-              When edit mode is active, hover over any text or image to see edit options. Click to edit directly on the page.
-            </p>
-            <p>
-              <strong className="text-[--foreground]">Adding/Removing Items:</strong> In edit mode, you'll see "Add" buttons at the bottom of 
-              team members and resources sections. Use the trash icon to delete items.
-            </p>
-            <p>
-              <strong className="text-[--foreground]">Images:</strong> Click on any image in edit mode to either upload a new image or 
-              paste an image URL.
-            </p>
-          </div>
-        </div>
+        )}
       </main>
     </div>
   );
