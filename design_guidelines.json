@@ -1,0 +1,131 @@
+{
+  "project_name": "Food Connect Hub / Philly Food Summit 2026",
+  "design_philosophy": {
+    "persona": "E1",
+    "theme": "light",
+    "archetype": "Organic & Earthy",
+    "vibe": "Warm, Community-Focused, Professional, Accessible",
+    "core_principles": [
+      "Fusion over Imitation: Mix editorial warmth with functional clarity",
+      "Emotion First: Every pixel must feel inviting and trustworthy",
+      "Content is King: The mission and community stories take center stage",
+      "Generous Spacing: Use whitespace to let the content breathe"
+    ]
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Fraunces, serif",
+      "weights": ["300", "600", "700"],
+      "usage": "Main headlines, section titles. Use 'font-light' for elegance, 'font-bold' for impact.",
+      "letter_spacing": "tracking-tight"
+    },
+    "body": {
+      "font_family": "DM Sans, sans-serif",
+      "weights": ["400", "500", "700"],
+      "usage": "Paragraphs, UI elements, buttons.",
+      "letter_spacing": "tracking-normal"
+    },
+    "mono": {
+      "font_family": "JetBrains Mono, monospace",
+      "usage": "Data points, dates, technical details in admin."
+    },
+    "google_fonts_import": "https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;500;700&family=Fraunces:opsz,wght@9..144,300;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+  },
+  "colors": {
+    "palette": {
+      "primary": {
+        "DEFAULT": "#D97757",
+        "foreground": "#FFFFFF",
+        "description": "Terracotta/Clay - Warmth, energy, earth"
+      },
+      "secondary": {
+        "DEFAULT": "#4A5D4F",
+        "foreground": "#FFFFFF",
+        "description": "Sage/Forest - Growth, stability, nature"
+      },
+      "background": {
+        "DEFAULT": "#FDFCF8",
+        "alt": "#F4F1EA",
+        "description": "Bone/Warm White - Organic base"
+      },
+      "foreground": {
+        "DEFAULT": "#2D2A26",
+        "muted": "#6B665F",
+        "description": "Charcoal with brown tint - Softer than black"
+      },
+      "accent": {
+        "DEFAULT": "#E8B466",
+        "foreground": "#2D2A26",
+        "description": "Ochre/Gold - Highlights, optimism"
+      },
+      "border": "#E5E0D6"
+    },
+    "gradients": {
+      "hero": "linear-gradient(135deg, #FDFCF8 0%, #F4F1EA 100%)",
+      "overlay": "linear-gradient(to bottom, rgba(45, 42, 38, 0) 0%, rgba(45, 42, 38, 0.6) 100%)"
+    }
+  },
+  "layout_strategies": {
+    "landing_page": {
+      "grid_mode": "Mode A (Tetris Grid)",
+      "spacing": "Generous (p-8 to p-24)",
+      "container": "max-w-7xl mx-auto",
+      "sections": {
+        "hero": "Asymmetrical. Text left, large organic shape image right.",
+        "tools": "Bento Grid. Mix of square and tall cards.",
+        "team": "Grid of soft-rounded cards with hover lift."
+      }
+    },
+    "admin_dashboard": {
+      "grid_mode": "Mode B (High Density)",
+      "spacing": "Compact (p-4 to p-6)",
+      "style": "Clean, functional, card-based. Use Shadcn tables and forms."
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-primary text-primary-foreground rounded-full px-8 py-3 hover:bg-primary/90 transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5",
+      "secondary": "bg-white text-foreground border border-border rounded-full px-8 py-3 hover:bg-secondary/10 transition-all",
+      "ghost": "text-foreground hover:bg-secondary/10 rounded-md px-4 py-2"
+    },
+    "cards": {
+      "marketing": "bg-white rounded-2xl border border-border/50 shadow-sm hover:shadow-md transition-all p-8",
+      "admin": "bg-white rounded-xl border border-border shadow-sm p-6"
+    },
+    "inputs": {
+      "style": "rounded-lg border-border bg-white/50 focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+    },
+    "inline_editing": {
+      "visual_indicator": "group relative hover:after:content-[''] hover:after:absolute hover:after:inset-0 hover:after:border-2 hover:after:border-dashed hover:after:border-primary/50 hover:after:rounded-lg cursor-text",
+      "active_state": "ring-2 ring-primary ring-offset-2 rounded-lg bg-white z-10"
+    }
+  },
+  "visual_enhancers": {
+    "textures": "Use subtle grain overlay (opacity 0.03) on backgrounds to reduce digital flatness.",
+    "shadows": "Soft, diffuse shadows. shadow-[0_8px_30px_rgb(0,0,0,0.04)]",
+    "border_radius": "rounded-2xl for marketing, rounded-lg for admin",
+    "icons": "Phosphor Icons (Regular weight for UI, Duotone for features)"
+  },
+  "image_urls": {
+    "hero_background": "https://images.unsplash.com/photo-1619951007086-ab6ef9affbf1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNzl8MHwxfHNlYXJjaHwxfHxwaGlsYWRlbHBoaWElMjBza3lsaW5lJTIwc3Vuc2V0JTIwd2FybXxlbnwwfHx8fDE3NzA3MzQ2MTd8MA&ixlib=rb-4.1.0&q=85",
+    "community_gathering": "https://images.unsplash.com/photo-1758275557233-773c6c03614e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwyfHxkaXZlcnNlJTIwY29tbXVuaXR5JTIwZ3JvdXAlMjBlYXRpbmclMjB0b2dldGhlciUyMG91dGRvb3JzfGVufDB8fHx8MTc3MDczNDYwOHww&ixlib=rb-4.1.0&q=85",
+    "fresh_food": "https://images.unsplash.com/photo-1734772451376-0dd8003cb8f2?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxNzV8MHwxfHNlYXJjaHwxfHxmcmVzaCUyMHZlZ2V0YWJsZXMlMjBmYXJtJTIwbWFya2V0JTIwY3JhdGV8ZW58MHx8fHwxNzcwNzM0NjEzfDA&ixlib=rb-4.1.0&q=85",
+    "conference_speaker": "https://images.unsplash.com/photo-1544531586-fde5298cdd40?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA3MDB8MHwxfHNlYXJjaHwyfHxjb25mZXJlbmNlJTIwc3BlYWtlciUyMHBvZGl1bSUyMGRpdmVyc2UlMjBhdWRpZW5jZXxlbnwwfHx8fDE3NzA3MzQ2MjN8MA&ixlib=rb-4.1.0&q=85",
+    "team_placeholder": "https://images.unsplash.com/photo-1679001976059-75bffa4cd53b?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwxfHxkaXZlcnNlJTIwY29tbXVuaXR5JTIwZ3JvdXAlMjBlYXRpbmclMjB0b2dldGhlciUyMG91dGRvb3JzfGVufDB8fHx8MTc3MDczNDYwOHww&ixlib=rb-4.1.0&q=85"
+  },
+  "instructions_to_main_agent": {
+    "general": "You are building a community-focused landing page with inline editing capabilities. The design must feel 'organic' and 'warm', not like a generic SaaS. Use the provided colors and fonts strictly.",
+    "inline_editing": "Implement a 'Toggle Edit Mode' button in the navbar (visible only to admin). When active, text elements become editable inputs/textareas, and images get an 'Upload/Replace' overlay.",
+    "admin_dashboard": "Create a protected route '/admin'. Use a simple login (password only). The dashboard should allow managing global settings (contact email) and viewing/editing content in a structured table format.",
+    "responsive": "Mobile-first. Ensure the 'Bento' grids stack to single columns on mobile.",
+    "accessibility": "Ensure all text meets APCA contrast standards. Use semantic HTML."
+  },
+  "universal_guidelines": [
+    "Do not use generic centered layouts.",
+    "Create depth through layered design elements.",
+    "Use glass-morphism effects with backdrop filters (12-24px blur) for sticky headers.",
+    "Every interaction needs micro-animations.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Use 'sonner' for toasts."
+  ]
+}
