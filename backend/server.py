@@ -557,6 +557,49 @@ async def delete_schedule_item(item_id: str, token: str):
     return {"success": True}
 
 # =====================
+# REGISTRATION ENDPOINTS
+# =====================
+
+@api_router.post("/registrations")
+async def create_registration(reg: RegistrationCreate):
+    # Check if email already registered
+    existing = await db.registrations.find_one({"email": reg.email}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="This email is already registered for the event")
+    
+    registration = Registration(**reg.model_dump())
+    doc = registration.model_dump()
+    await db.registrations.insert_one(doc)
+    return {"success": True, "message": "Registration successful!", "id": registration.id}
+
+@api_router.get("/registrations")
+async def get_registrations(token: str):
+    if not verify_token(token):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    
+    registrations = await db.registrations.find({}, {"_id": 0}).sort("registered_at", -1).to_list(1000)
+    return {"registrations": registrations, "total": len(registrations)}
+
+@api_router.delete("/registrations/{reg_id}")
+async def delete_registration(reg_id: str, token: str):
+    if not verify_token(token):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    
+    result = await db.registrations.delete_one({"id": reg_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Registration not found")
+    return {"success": True}
+
+@api_router.get("/registrations/export")
+async def export_registrations(token: str):
+    if not verify_token(token):
+        raise HTTPException(status_code=401, detail="Unauthorized")
+    
+    registrations = await db.registrations.find({}, {"_id": 0}).sort("registered_at", -1).to_list(1000)
+    # Return CSV-friendly format
+    return {"registrations": registrations}
+
+# =====================
 # IMAGE UPLOAD
 # =====================
 
