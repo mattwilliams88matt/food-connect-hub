@@ -182,6 +182,30 @@ class ContentUpdate(BaseModel):
     content_type: str
     data: dict
 
+# Registration Model
+class Registration(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    first_name: str
+    last_name: str
+    email: str
+    organization: Optional[str] = ""
+    role: Optional[str] = ""
+    dietary_restrictions: Optional[str] = ""
+    sessions_interested: List[str] = []
+    comments: Optional[str] = ""
+    registered_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class RegistrationCreate(BaseModel):
+    first_name: str
+    last_name: str
+    email: str
+    organization: Optional[str] = ""
+    role: Optional[str] = ""
+    dietary_restrictions: Optional[str] = ""
+    sessions_interested: List[str] = []
+    comments: Optional[str] = ""
+
 # =====================
 # HELPER FUNCTIONS
 # =====================
