@@ -707,9 +707,197 @@ const TeamSection = ({ content, onUpdate, onAddMember, onDeleteMember }) => {
   );
 };
 
+// Registration Modal
+const RegistrationModal = ({ isOpen, onClose, eventContent }) => {
+  const [formData, setFormData] = useState({
+    first_name: "",
+    last_name: "",
+    email: "",
+    organization: "",
+    role: "",
+    dietary_restrictions: "",
+    sessions_interested: [],
+    comments: ""
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [success, setSuccess] = useState(false);
+
+  const sessions = [
+    "Round Table (9:00 - 11:00 AM)",
+    "Resource Fair & Networking Lunch (11:00 AM - 1:00 PM)",
+    "Welcome, Skit & Topic Leader Panels (1:00 - 2:45 PM)",
+    "'How To' Workshops (3:00 - 5:00 PM)"
+  ];
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    
+    try {
+      await axios.post(`${API}/registrations`, formData);
+      setSuccess(true);
+      toast.success("Registration successful! We look forward to seeing you.");
+    } catch (error) {
+      if (error.response?.status === 400) {
+        toast.error(error.response.data.detail || "This email is already registered");
+      } else {
+        toast.error("Registration failed. Please try again.");
+      }
+    }
+    setSubmitting(false);
+  };
+
+  const toggleSession = (session) => {
+    setFormData(prev => ({
+      ...prev,
+      sessions_interested: prev.sessions_interested.includes(session)
+        ? prev.sessions_interested.filter(s => s !== session)
+        : [...prev.sessions_interested, session]
+    }));
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-content max-w-lg" onClick={e => e.stopPropagation()} data-testid="registration-modal">
+        <div className="flex justify-between items-center mb-6">
+          <h2 className="font-heading text-2xl font-semibold">Register for Food Summit '26</h2>
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700">
+            <X size={24} />
+          </button>
+        </div>
+
+        {success ? (
+          <div className="text-center py-8">
+            <div className="w-16 h-16 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+              <Check size={32} className="text-green-600" />
+            </div>
+            <h3 className="font-heading text-xl font-semibold mb-2">You're Registered!</h3>
+            <p className="text-[--foreground-muted] mb-6">
+              Thank you for registering for the Philly Food Summit 2026. We'll see you on March 25th!
+            </p>
+            <button onClick={onClose} className="btn-primary">Close</button>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">First Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.first_name}
+                  onChange={e => setFormData({...formData, first_name: e.target.value})}
+                  data-testid="reg-first-name"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Last Name *</label>
+                <input
+                  type="text"
+                  required
+                  value={formData.last_name}
+                  onChange={e => setFormData({...formData, last_name: e.target.value})}
+                  data-testid="reg-last-name"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Email *</label>
+              <input
+                type="email"
+                required
+                value={formData.email}
+                onChange={e => setFormData({...formData, email: e.target.value})}
+                data-testid="reg-email"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Organization</label>
+              <input
+                type="text"
+                value={formData.organization}
+                onChange={e => setFormData({...formData, organization: e.target.value})}
+                placeholder="Your organization or community group"
+                data-testid="reg-organization"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Role/Title</label>
+              <input
+                type="text"
+                value={formData.role}
+                onChange={e => setFormData({...formData, role: e.target.value})}
+                placeholder="Your role or title"
+                data-testid="reg-role"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Dietary Restrictions</label>
+              <input
+                type="text"
+                value={formData.dietary_restrictions}
+                onChange={e => setFormData({...formData, dietary_restrictions: e.target.value})}
+                placeholder="Vegetarian, vegan, allergies, etc."
+                data-testid="reg-dietary"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-2">Sessions You Plan to Attend</label>
+              <div className="space-y-2">
+                {sessions.map((session, i) => (
+                  <label key={i} className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={formData.sessions_interested.includes(session)}
+                      onChange={() => toggleSession(session)}
+                      className="w-4 h-4 rounded border-[--border] text-[--primary]"
+                    />
+                    <span className="text-sm">{session}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium mb-1">Comments or Questions</label>
+              <textarea
+                value={formData.comments}
+                onChange={e => setFormData({...formData, comments: e.target.value})}
+                placeholder="Anything else you'd like us to know?"
+                rows={3}
+                data-testid="reg-comments"
+              />
+            </div>
+
+            <div className="flex gap-3 pt-4">
+              <button type="button" onClick={onClose} className="btn-secondary flex-1">Cancel</button>
+              <button 
+                type="submit" 
+                disabled={submitting}
+                className="btn-primary flex-1 flex items-center justify-center gap-2"
+                data-testid="reg-submit-btn"
+              >
+                {submitting ? "Registering..." : <><UserPlus size={18} /> Register</>}
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+};
+
 // Event Section
 const EventSection = ({ content, contactEmail, onUpdate }) => {
   const { token } = useAuth();
+  const [showRegistration, setShowRegistration] = useState(false);
   
   const updateField = (field, value) => {
     if (token) onUpdate({ ...content, [field]: value });
@@ -755,15 +943,15 @@ const EventSection = ({ content, contactEmail, onUpdate }) => {
               </div>
             </div>
             
-            <a 
-              href={`mailto:${contactEmail}?subject=Food%20Summit%20Registration`}
+            <button 
+              onClick={() => setShowRegistration(true)}
               className="btn-primary bg-white text-[--secondary] hover:bg-white/90 inline-flex items-center gap-2"
               data-testid="register-btn"
             >
-              <Mail size={18} />
-              Register via Email
-            </a>
-            <p className="text-white/60 text-sm">Contact: {contactEmail}</p>
+              <UserPlus size={18} />
+              Register Now
+            </button>
+            <p className="text-white/60 text-sm">Questions? Contact: {contactEmail}</p>
           </div>
           
           <div className="bg-white/10 backdrop-blur rounded-2xl p-8">
@@ -783,6 +971,12 @@ const EventSection = ({ content, contactEmail, onUpdate }) => {
           </div>
         </div>
       </div>
+      
+      <RegistrationModal 
+        isOpen={showRegistration} 
+        onClose={() => setShowRegistration(false)}
+        eventContent={content}
+      />
     </section>
   );
 };
