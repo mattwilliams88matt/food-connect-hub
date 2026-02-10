@@ -7,7 +7,7 @@ import {
   Pencil, X, Check, Plus, Trash2, Upload, ExternalLink, 
   Calendar, MapPin, Clock, Mail, Users, Heart, Target, 
   Eye, Lightbulb, ChevronRight, Lock, LogOut, Settings,
-  Menu, ArrowRight
+  Menu, ArrowRight, UserPlus, Download, ClipboardList
 } from "lucide-react";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
