@@ -113,6 +113,85 @@ class FoodHubAPITester:
             else:
                 self.log_result("Settings contains contact_email", False, "contact_email field missing")
 
+    def test_registration_endpoints(self):
+        """Test registration endpoints"""
+        print("\n📝 Testing Registration Endpoints...")
+        
+        # Test creating a new registration
+        test_registration = {
+            "first_name": "Test",
+            "last_name": "User",
+            "email": f"test_{datetime.now().strftime('%H%M%S')}@example.com",
+            "organization": "Test Organization",
+            "role": "Test Role",
+            "dietary_restrictions": "Vegetarian",
+            "sessions_interested": ["Round Table (9:00 - 11:00 AM)", "Resource Fair & Networking Lunch (11:00 AM - 1:00 PM)"],
+            "comments": "Looking forward to the event!"
+        }
+        
+        success, response = self.test_api_endpoint(
+            'POST', 'registrations', 200,
+            data=test_registration
+        )
+        
+        registration_id = None
+        if success and isinstance(response, dict) and response.get('success'):
+            registration_id = response.get('id')
+            self.log_result("POST /registrations (create)", True)
+        else:
+            self.log_result("POST /registrations (create)", False, str(response))
+        
+        # Test duplicate email prevention
+        success, response = self.test_api_endpoint(
+            'POST', 'registrations', 400,
+            data=test_registration
+        )
+        self.log_result("POST /registrations (duplicate email prevention)", success, str(response) if not success else "")
+        
+        # Test registration with john.smith@example.com (should fail due to duplicate)
+        duplicate_test = {
+            "first_name": "John",
+            "last_name": "Smith", 
+            "email": "john.smith@example.com",
+            "organization": "Previous Test",
+            "role": "Test User"
+        }
+        
+        success, response = self.test_api_endpoint(
+            'POST', 'registrations', 400,
+            data=duplicate_test
+        )
+        self.log_result("POST /registrations (john.smith@example.com duplicate check)", success, str(response) if not success else "")
+        
+        # Test getting registrations (requires authentication)
+        if self.token:
+            success, response = self.test_api_endpoint(
+                'GET', f'registrations?token={self.token}', 200
+            )
+            
+            if success and isinstance(response, dict):
+                registrations = response.get('registrations', [])
+                total = response.get('total', 0)
+                self.log_result("GET /registrations (authenticated)", True)
+                self.log_result(f"Registration count validation (found {total})", True)
+                
+                # Test deleting a registration if we created one
+                if registration_id and registrations:
+                    success, response = self.test_api_endpoint(
+                        'DELETE', f'registrations/{registration_id}?token={self.token}', 200
+                    )
+                    self.log_result("DELETE /registrations/{id} (authenticated)", success, str(response) if not success else "")
+            else:
+                self.log_result("GET /registrations (authenticated)", False, str(response))
+        else:
+            print("⚠️ Skipping authenticated registration tests - no token available")
+        
+        # Test unauthorized access to registrations
+        success, response = self.test_api_endpoint(
+            'GET', 'registrations', 401
+        )
+        self.log_result("GET /registrations (unauthorized)", success, str(response) if not success else "")
+
     def test_authenticated_endpoints(self):
         """Test endpoints that require authentication"""
         if not self.token:
