@@ -266,6 +266,9 @@ class FoodHubAPITester:
         self.test_settings_endpoints()
         self.test_content_structure()
         
+        # Test registration endpoints
+        self.test_registration_endpoints()
+        
         # Test authenticated endpoints if login worked
         if login_success:
             self.test_authenticated_endpoints()
